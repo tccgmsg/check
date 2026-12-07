@@ -53,17 +53,9 @@
             id="monthSelect"
             value=""
             readonly
-            onchange="handleMonthChange()"
-            title="預設自動帶入當月並鎖定，需驗證密碼才能修改"
-            class="bg-transparent text-sm font-bold text-amber-300 focus:outline-none w-28 border-b border-transparent focus:border-amber-400 text-center cursor-default"
+            title="檢核月份由試算表設定自動帶入"
+            class="bg-transparent text-sm font-bold text-amber-300 focus:outline-none w-28 text-center cursor-default"
           >
-          <button
-            type="button"
-            id="monthLockBtn"
-            onclick="toggleMonthLock()"
-            title="驗證密碼解鎖或鎖定月份"
-            class="text-xs px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-amber-300 cursor-pointer"
-          >🔒</button>
         </div>
 
         <div class="flex items-center gap-1.5 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
@@ -193,6 +185,7 @@
     const _ENDPOINT = "https://script.google.com/macros/s/AKfycbzNrgaPvm4ipyUd73Qn5lUMZbfV43NY8octPfHEoAS4bv4mc0N9oLPkPaYBDUey246V/exec";
 
     let state = {
+      activeMonth: "",
       users: [],
       items: [],
       logs: [],
@@ -201,64 +194,13 @@
 
     const parseCodes = raw => String(raw || '').split(/[、,]/).map(s => s.trim()).filter(Boolean);
 
-    function setCurrentRocMonth() {
+    function applyMonth(monthText) {
+      const m = String(monthText || '').trim();
+      state.activeMonth = m;
       const input = document.getElementById('monthSelect');
-      if (!input) return;
-      const now = new Date();
-      const rocYear = now.getFullYear() - 1911;
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      input.value = `${rocYear}年${month}月`;
-      updateMonthTitle(input.value);
-    }
-
-    function updateMonthTitle(monthText) {
-      const el = document.getElementById('printTitle');
-      if (el && monthText) el.textContent = `網站架構每月定期檢核表（${monthText}）`;
-    }
-
-    async function toggleMonthLock() {
-      const input = document.getElementById('monthSelect');
-      const btn = document.getElementById('monthLockBtn');
-      if (!input || !btn) return;
-
-      if (!input.hasAttribute('readonly')) {
-        input.setAttribute('readonly', true);
-        input.classList.remove('cursor-text', 'text-white');
-        input.classList.add('cursor-default', 'text-amber-300');
-        btn.textContent = '🔒';
-        handleMonthChange();
-        return;
-      }
-
-      const entered = prompt('請輸入管理密碼以解鎖修改檢核月份：');
-      if (entered === null || !entered.trim()) return;
-
-      try {
-        const res = await fetch(_ENDPOINT, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'verifyMonthPasscode', passcode: entered.trim() })
-        });
-        const result = await res.json();
-        if (result.status === 'success') {
-          input.removeAttribute('readonly');
-          input.classList.remove('cursor-default', 'text-amber-300');
-          input.classList.add('cursor-text', 'text-white');
-          btn.textContent = '🔓';
-          input.focus();
-          input.select();
-        } else {
-          alert(result.message || '密碼驗證失敗，無法修改檢核月份。');
-        }
-      } catch {
-        alert('無法驗證管理密碼，請稍後再試。');
-      }
-    }
-
-    function handleMonthChange() {
-      const input = document.getElementById('monthSelect');
-      if (!input) return;
-      updateMonthTitle(input.value.trim());
-      loadSystemData();
+      if (input) input.value = m;
+      const titleEl = document.getElementById('printTitle');
+      if (titleEl) titleEl.textContent = m ? `網站架構每月定期檢核表（${m}）` : '網站架構每月定期檢核表';
     }
 
     function updateTimestamp() {
@@ -266,20 +208,17 @@
     }
 
     window.onload = function () {
-      setCurrentRocMonth();
       updateTimestamp();
       loadSystemData();
     };
 
     async function loadSystemData() {
-      const month = document.getElementById('monthSelect').value.trim();
-      updateMonthTitle(month);
-
       try {
-        document.getElementById('checkTableBody').innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-500">🔄 正在同步 ${month} 檢核資料...</td></tr>`;
-        const res = await fetch(`${_ENDPOINT}?action=getData&month=${encodeURIComponent(month)}`);
+        document.getElementById('checkTableBody').innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-500">🔄 正在同步檢核資料...</td></tr>`;
+        const res = await fetch(`${_ENDPOINT}?action=getData`);
         const data = await res.json();
         if (data.status === 'success') {
+          applyMonth(data.activeMonth || '');
           state.users = data.users || [];
           state.items = data.items || [];
           state.logs = data.logs || [];
@@ -430,7 +369,7 @@
     }
 
     function openStampModal(groupId, targetCode, itemsDesc) {
-      const month = document.getElementById('monthSelect').value.trim();
+      const month = state.activeMonth || document.getElementById('monthSelect').value.trim();
       state.activeStampGroup = { groupId, targetCode, month };
       document.getElementById('modalMonth').textContent = month;
       document.getElementById('modalTargetCode').textContent = targetCode;
