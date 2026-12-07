@@ -54,29 +54,25 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
         <div class="flex items-center gap-1.5 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
           <span class="text-xs text-slate-400">檢核月份：</span>
           <input
             type="text"
             id="monthSelect"
-            list="monthSuggestions"
             value="115年12月"
-            onchange="loadSystemData()"
+            readonly
+            onchange="handleMonthChange()"
             placeholder="例如：116年01月"
-            title="可直接輸入年月，或點選建議格式"
-            class="bg-transparent text-sm font-bold text-white focus:outline-none w-28 border-b border-slate-600 focus:border-amber-400 text-center"
+            title="預設自動帶入當月並鎖定，需輸入密碼才能修改"
+            class="bg-transparent text-sm font-bold text-amber-300 focus:outline-none w-28 border-b border-transparent focus:border-amber-400 text-center cursor-default"
           >
-          <datalist id="monthSuggestions">
-            <option value="115年11月">
-            <option value="115年12月">
-            <option value="116年01月">
-            <option value="116年02月">
-            <option value="116年03月">
-            <option value="116年04月">
-            <option value="116年05月">
-            <option value="116年06月">
-          </datalist>
+          <button
+            type="button"
+            id="monthLockBtn"
+            onclick="toggleMonthLock()"
+            title="輸入密碼解鎖或鎖定月份"
+            class="text-xs px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-amber-300 cursor-pointer"
+          >🔒</button>
         </div>
 
         <div class="flex items-center gap-1.5 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
@@ -92,6 +88,72 @@
       </div>
     </div>
   </header>
+
+const MONTH_EDIT_PASSCODE = "2026"; // 請自行修改為有權限者的密碼
+
+function setCurrentRocMonth() {
+  const input = document.getElementById('monthSelect');
+  if (!input) return;
+
+  const now = new Date();
+  const rocYear = now.getFullYear() - 1911;
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  input.value = `${rocYear}年${month}月`;
+  updateMonthTitle(input.value);
+}
+
+function updateMonthTitle(monthText) {
+  const titleEl = document.getElementById('printTitle');
+  if (titleEl && monthText) {
+    titleEl.textContent = `網站架構每月定期檢核表（${monthText}）`;
+  }
+}
+
+function toggleMonthLock() {
+  const input = document.getElementById('monthSelect');
+  const btn = document.getElementById('monthLockBtn');
+  if (!input || !btn) return;
+
+  // 若目前處於已解鎖狀態，再次點擊則重新鎖定
+  if (!input.hasAttribute('readonly')) {
+    input.setAttribute('readonly', true);
+    input.classList.remove('cursor-text', 'text-white');
+    input.classList.add('cursor-default', 'text-amber-300');
+    btn.textContent = '🔒';
+    handleMonthChange();
+    return;
+  }
+
+  const entered = prompt('請輸入有權限之管理密碼以修改檢核月份：');
+  if (entered === null) return;
+
+  if (entered === MONTH_EDIT_PASSCODE) {
+    input.removeAttribute('readonly');
+    input.classList.remove('cursor-default', 'text-amber-300');
+    input.classList.add('cursor-text', 'text-white');
+    btn.textContent = '🔓';
+    input.focus();
+    input.select();
+  } else {
+    alert('密碼錯誤，無法修改檢核月份。');
+  }
+}
+
+function handleMonthChange() {
+  const input = document.getElementById('monthSelect');
+  if (!input) return;
+  updateMonthTitle(input.value.trim());
+  if (typeof loadSystemData === 'function') {
+    loadSystemData();
+  }
+}
+
+window.onload = function () {
+  setCurrentRocMonth();
+  if (typeof loadSystemData === 'function') {
+    loadSystemData();
+  }
+};
 
   <!-- 主內容區 -->
   <main class="max-w-7xl mx-auto px-4 mt-6 print-container">
@@ -208,7 +270,7 @@
     </div>
   </div>
 
-  <script>
+  
     const DEMO_USERS = [
       { 代碼: '峻偉', 單位名稱: '各單位/福利科', 姓名: '峻偉', 職稱: '承辦人', 驗證碼: '1234' },
       { 代碼: '瑩珊', 單位名稱: '福利科', 姓名: '瑩珊', 職稱: '承辦人', 驗證碼: '1234' },
