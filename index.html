@@ -215,7 +215,7 @@
 
     async function loadSystemData() {
       try {
-        document.getElementById('checkTableBody').innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-500">🔄 正在同步檢核資料...</td></tr>`;
+        document.getElementById('checkTableBody').innerHTML = `<tr><td colspan="10" class="text-center py-8 text-slate-500">🔄 正在同步檢核資料...</td></tr>`;
         const res = await fetch(`${_ENDPOINT}?action=getData`);
         const data = await res.json();
         if (data.status === 'success') {
@@ -229,7 +229,7 @@
           alert('讀取資料失敗：' + (data.message || '請確認後端設定'));
         }
       } catch {
-        document.getElementById('checkTableBody').innerHTML = `<tr><td colspan="9" class="text-center py-8 text-red-500">無法同步雲端資料，請稍後再試或檢查網路與部署權限。</td></tr>`;
+        document.getElementById('checkTableBody').innerHTML = `<tr><td colspan="10" class="text-center py-8 text-red-500">無法同步雲端資料，請稍後再試或檢查網路與部署權限。</td></tr>`;
       }
     }
 
@@ -300,14 +300,6 @@
         const rawEGovUrl = String(item.服務e櫃台網址 || item.服務e櫃台 || '').trim();
         const safeEGovUrl = /^https?:\/\//i.test(rawEGovUrl) ? rawEGovUrl : '';
 
-        rowHtml += `
-          <td class="border border-slate-400 px-2 py-1.5 text-center no-print">
-            ${safeEGovUrl
-              ? `<a href="${safeEGovUrl}" target="_blank" rel="noopener noreferrer" class="inline-block bg-slate-100 hover:bg-emerald-600 hover:text-white text-emerald-700 border border-emerald-200 text-xs px-2 py-0.5 rounded transition">🔗 開啟</a>`
-              : '<span class="text-slate-300">-</span>'}
-          </td>
-        `; 
-        
         let rowHtml = `
           <td class="border border-slate-400 px-2 py-1.5 text-center font-mono text-xs">${item.編號 || ''}</td>
           <td class="border border-slate-400 px-2 py-1.5">${item.第一層 || ''}</td>
@@ -316,6 +308,14 @@
           <td class="border border-slate-400 px-2 py-1.5 text-center ${item.權責單位 && item.權責單位.includes('各單位') ? 'text-red-600 font-medium' : 'text-blue-700 font-medium'}">${item.權責單位 || ''}</td>
           <td class="border border-slate-400 px-2 py-1.5 text-center no-print">
             ${item.檢視網址 ? `<a href="${item.檢視網址}" target="_blank" class="inline-block bg-slate-100 hover:bg-blue-600 hover:text-white text-blue-600 border border-blue-200 text-xs px-2 py-0.5 rounded transition">🔗 開啟</a>` : '<span class="text-slate-300">-</span>'}
+          </td>
+        `;
+
+        rowHtml += `
+          <td class="border border-slate-400 px-2 py-1.5 text-center no-print">
+            ${safeEGovUrl
+              ? `<a href="${safeEGovUrl}" target="_blank" rel="noopener noreferrer" class="inline-block bg-slate-100 hover:bg-emerald-600 hover:text-white text-emerald-700 border border-emerald-200 text-xs px-2 py-0.5 rounded transition">🔗 開啟</a>`
+              : '<span class="text-slate-300">-</span>'}
           </td>
         `;
 
@@ -370,13 +370,13 @@
             <td rowspan="${span}" class="border border-slate-400 px-2 py-1.5 align-middle">${remarkParts.join('')}</td>
           `;
         }
-        
+
         tr.innerHTML = rowHtml;
         tbody.appendChild(tr);
       });
 
       if (visibleRows === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-400">目前篩選條件下無符合項目。</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center py-8 text-slate-400">目前篩選條件下無符合項目。</td></tr>`;
       }
     }
 
