@@ -118,10 +118,10 @@
               <th class="border border-slate-400 px-2 py-2.5 w-48">第三層</th>
               <th class="border border-slate-400 px-2 py-2.5 w-24">權責單位</th>
               <th class="border border-slate-400 px-2 py-2.5 w-24 no-print">頁面檢視</th>
+              <th class="border border-slate-400 px-2 py-2.5 w-28 no-print">服務e櫃台</th>
               <th class="border border-slate-400 px-2 py-2.5 w-48">每月檢核<br><span class="text-xs font-normal">(無誤請核章)</span></th>
               <th class="border border-slate-400 px-2 py-2.5 w-28">代碼</th>
               <th class="border border-slate-400 px-2 py-2.5 w-44">備註與檢核紀錄</th>
-              <th class="border border-slate-400 px-2 py-2.5 w-28 no-print">服務e櫃台</th>
             </tr>
           </thead>
           <tbody id="checkTableBody">
@@ -297,6 +297,17 @@
         const tr = document.createElement('tr');
         tr.className = groupId ? 'hover:bg-blue-50/40 transition' : 'bg-slate-50 font-bold';
 
+        const rawEGovUrl = String(item.服務e櫃台網址 || item.服務e櫃台 || '').trim();
+        const safeEGovUrl = /^https?:\/\//i.test(rawEGovUrl) ? rawEGovUrl : '';
+
+        rowHtml += `
+          <td class="border border-slate-400 px-2 py-1.5 text-center no-print">
+            ${safeEGovUrl
+              ? `<a href="${safeEGovUrl}" target="_blank" rel="noopener noreferrer" class="inline-block bg-slate-100 hover:bg-emerald-600 hover:text-white text-emerald-700 border border-emerald-200 text-xs px-2 py-0.5 rounded transition">🔗 開啟</a>`
+              : '<span class="text-slate-300">-</span>'}
+          </td>
+        `; 
+        
         let rowHtml = `
           <td class="border border-slate-400 px-2 py-1.5 text-center font-mono text-xs">${item.編號 || ''}</td>
           <td class="border border-slate-400 px-2 py-1.5">${item.第一層 || ''}</td>
@@ -359,17 +370,6 @@
             <td rowspan="${span}" class="border border-slate-400 px-2 py-1.5 align-middle">${remarkParts.join('')}</td>
           `;
         }
-
-       const rawEGovUrl = String(item.服務e櫃台網址 || item.服務e櫃台 || '').trim();
-        const safeEGovUrl = /^https?:\/\//i.test(rawEGovUrl) ? rawEGovUrl : '';
-
-        rowHtml += `
-          <td class="border border-slate-400 px-2 py-1.5 text-center no-print">
-            ${safeEGovUrl
-              ? `<a href="${safeEGovUrl}" target="_blank" rel="noopener noreferrer" class="inline-block bg-slate-100 hover:bg-emerald-600 hover:text-white text-emerald-700 border border-emerald-200 text-xs px-2 py-0.5 rounded transition">🔗 開啟</a>`
-              : '<span class="text-slate-300">-</span>'}
-          </td>
-        `; 
         
         tr.innerHTML = rowHtml;
         tbody.appendChild(tr);
