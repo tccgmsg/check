@@ -35,42 +35,33 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-12">
 
-  <script>
-    // ==========================================
-    // 【重要設定區】請將 Google Apps Script 部署網址貼在下方雙引號內
-    // 留空 "" 時，系統以「本機展示模式（全案資料）」運作，預設驗證碼皆為 1234
-    // ==========================================
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzNrgaPvm4ipyUd73Qn5lUMZbfV43NY8octPfHEoAS4bv4mc0N9oLPkPaYBDUey246V/exec";
-  </script>
-
-  <!-- 頂部控制列 -->
   <header class="bg-slate-900 text-white shadow-md no-print sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="bg-blue-600 p-2 rounded-lg font-bold text-base">核章系統</div>
         <div>
           <h1 class="font-bold text-base md:text-lg leading-tight">網站架構每月定期檢核系統</h1>
-          <p class="text-xs text-slate-400" id="modeBadge">模式偵測中...</p>
+          <p class="text-xs text-emerald-400" id="modeBadge">🟢 正式連線模式（雲端同步）</p>
         </div>
       </div>
 
+      <div class="flex flex-wrap items-center gap-2.5">
         <div class="flex items-center gap-1.5 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
           <span class="text-xs text-slate-400">檢核月份：</span>
           <input
             type="text"
             id="monthSelect"
-            value="115年12月"
+            value=""
             readonly
             onchange="handleMonthChange()"
-            placeholder="例如：116年01月"
-            title="預設自動帶入當月並鎖定，需輸入密碼才能修改"
+            title="預設自動帶入當月並鎖定，需驗證密碼才能修改"
             class="bg-transparent text-sm font-bold text-amber-300 focus:outline-none w-28 border-b border-transparent focus:border-amber-400 text-center cursor-default"
           >
           <button
             type="button"
             id="monthLockBtn"
             onclick="toggleMonthLock()"
-            title="輸入密碼解鎖或鎖定月份"
+            title="驗證密碼解鎖或鎖定月份"
             class="text-xs px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-amber-300 cursor-pointer"
           >🔒</button>
         </div>
@@ -89,76 +80,7 @@
     </div>
   </header>
 
-const MONTH_EDIT_PASSCODE = "q3247"; // 請自行修改為有權限者的密碼
-
-function setCurrentRocMonth() {
-  const input = document.getElementById('monthSelect');
-  if (!input) return;
-
-  const now = new Date();
-  const rocYear = now.getFullYear() - 1911;
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  input.value = `${rocYear}年${month}月`;
-  updateMonthTitle(input.value);
-}
-
-function updateMonthTitle(monthText) {
-  const titleEl = document.getElementById('printTitle');
-  if (titleEl && monthText) {
-    titleEl.textContent = `網站架構每月定期檢核表（${monthText}）`;
-  }
-}
-
-function toggleMonthLock() {
-  const input = document.getElementById('monthSelect');
-  const btn = document.getElementById('monthLockBtn');
-  if (!input || !btn) return;
-
-  // 若目前處於已解鎖狀態，再次點擊則重新鎖定
-  if (!input.hasAttribute('readonly')) {
-    input.setAttribute('readonly', true);
-    input.classList.remove('cursor-text', 'text-white');
-    input.classList.add('cursor-default', 'text-amber-300');
-    btn.textContent = '🔒';
-    handleMonthChange();
-    return;
-  }
-
-  const entered = prompt('請輸入有權限之管理密碼以修改檢核月份：');
-  if (entered === null) return;
-
-  if (entered === MONTH_EDIT_PASSCODE) {
-    input.removeAttribute('readonly');
-    input.classList.remove('cursor-default', 'text-amber-300');
-    input.classList.add('cursor-text', 'text-white');
-    btn.textContent = '🔓';
-    input.focus();
-    input.select();
-  } else {
-    alert('密碼錯誤，無法修改檢核月份。');
-  }
-}
-
-function handleMonthChange() {
-  const input = document.getElementById('monthSelect');
-  if (!input) return;
-  updateMonthTitle(input.value.trim());
-  if (typeof loadSystemData === 'function') {
-    loadSystemData();
-  }
-}
-
-window.onload = function () {
-  setCurrentRocMonth();
-  if (typeof loadSystemData === 'function') {
-    loadSystemData();
-  }
-};
-
-  <!-- 主內容區 -->
   <main class="max-w-7xl mx-auto px-4 mt-6 print-container">
-
-    <!-- 進度與篩選列 -->
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-5 no-print flex flex-wrap items-center justify-between gap-4">
       <div class="flex flex-wrap items-center gap-5">
         <div>
@@ -188,10 +110,9 @@ window.onload = function () {
       </button>
     </div>
 
-    <!-- 檢核表主卡 -->
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 print-container">
       <div class="text-center mb-4">
-        <h2 class="text-xl font-bold tracking-wider text-slate-900" id="printTitle">網站架構每月定期檢核表（115年12月）</h2>
+        <h2 class="text-xl font-bold tracking-wider text-slate-900" id="printTitle">網站架構每月定期檢核表</h2>
         <p class="text-xs text-slate-500 mt-1">請各權責單位承辦人點擊網址檢視頁面內容無誤後，依代碼進行本人電子核章</p>
       </div>
 
@@ -218,7 +139,6 @@ window.onload = function () {
         </table>
       </div>
 
-      <!-- 表尾資訊 -->
       <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border border-slate-400 p-4 text-sm bg-slate-50/50">
         <div>
           <span class="font-bold text-slate-700">彙整狀態：</span>
@@ -231,7 +151,6 @@ window.onload = function () {
     </div>
   </main>
 
-  <!-- 承辦人核章驗證彈窗 -->
   <div id="stampModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4 no-print">
     <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl">
       <h3 class="text-lg font-bold text-slate-900 border-b pb-3 mb-4">電子核章身分驗證</h3>
@@ -258,7 +177,7 @@ window.onload = function () {
 
         <div>
           <label class="block font-bold text-slate-700 mb-1">2. 請輸入您的「個人驗證碼」以完成核章</label>
-          <input type="password" id="modalPinInput" placeholder="請輸入個人驗證碼（展示模式預設：1234）" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
+          <input type="password" id="modalPinInput" placeholder="請輸入您的個人驗證碼" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
           <p class="text-xs text-slate-400 mt-1">※ 核章後將寫入時間戳記並鎖定，無法隨意竄改。</p>
         </div>
       </div>
@@ -270,121 +189,8 @@ window.onload = function () {
     </div>
   </div>
 
-  
-    const DEMO_USERS = [
-      { 代碼: '峻偉', 單位名稱: '各單位/福利科', 姓名: '峻偉', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '瑩珊', 單位名稱: '福利科', 姓名: '瑩珊', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '季靜', 單位名稱: '福利科', 姓名: '季靜', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '楷齊', 單位名稱: '福利科', 姓名: '楷齊', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '怡文', 單位名稱: '福利科', 姓名: '怡文', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '威辰', 單位名稱: '福利科', 姓名: '威辰', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '怡伶', 單位名稱: '福利科', 姓名: '怡伶', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '智宇', 單位名稱: '福利科', 姓名: '智宇', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '雁婷', 單位名稱: '福利科', 姓名: '雁婷', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '惠怡', 單位名稱: '福利科', 姓名: '惠怡', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '宇禎', 單位名稱: '福利科', 姓名: '宇禎', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '樂均', 單位名稱: '福利科', 姓名: '樂均', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '瑩穎', 單位名稱: '福利科', 姓名: '瑩穎', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '芓妤', 單位名稱: '福利科', 姓名: '芓妤', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '淑花', 單位名稱: '福利科', 姓名: '淑花', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '建廷', 單位名稱: '福利科', 姓名: '建廷', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '名媛', 單位名稱: '福利科', 姓名: '名媛', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '姍叡', 單位名稱: '福利科', 姓名: '姍叡', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '幸瑩', 單位名稱: '福利科', 姓名: '幸瑩', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '珊妤', 單位名稱: '福利科', 姓名: '珊妤', 職稱: '承辦人', 驗證碼: '1234' },
-      { 代碼: '懿君', 單位名稱: '福利科', 姓名: '懿君', 職稱: '承辦人', 驗證碼: '1234' }
-    ];
-
-    // 全案如《網站檢核.xlsx》87 列項目
-    const DEMO_ITEMS = [
-      { 編號: '1', 第一層: '公告訊息', 第二層: '', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '1.1', 第一層: '', 第二層: '最新消息', 第三層: '', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R3_5', 備註: '', 檢視網址: '' },
-      { 編號: '1.2', 第一層: '', 第二層: '活動訊息', 第三層: '', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R3_5', 備註: '', 檢視網址: '' },
-      { 編號: '1.3', 第一層: '', 第二層: '法令公告', 第三層: '', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R3_5', 備註: '', 檢視網址: '' },
-      { 編號: '1.4', 第一層: '', 第二層: '公告專區', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '1.4.6', 第一層: '', 第二層: '', 第三層: 'CRPD身心障礙者權利公約專區', 權責單位: '福利科', 代碼: '瑩珊', 核章群組ID: 'GRP_R7', 備註: '', 檢視網址: '' },
-      { 編號: '1.6', 第一層: '', 第二層: '徵才訊息', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '1.6.2', 第一層: '', 第二層: '', 第三層: '本局徵才', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R9', 備註: '', 檢視網址: '' },
-      { 編號: '1.8', 第一層: '', 第二層: '違反勞動法令公布', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '1.8.4', 第一層: '', 第二層: '', 第三層: '未足額進用身心障礙員工機關(構)名單', 權責單位: '福利科', 代碼: '季靜', 核章群組ID: 'GRP_R11', 備註: '同雇主專區，需確認連結正常', 檢視網址: '' },
-      { 編號: '2', 第一層: '機關簡介', 第二層: '', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '2.5', 第一層: '', 第二層: '聯絡資訊', 第三層: '', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R13_15', 備註: '', 檢視網址: '' },
-      { 編號: '2.5.1', 第一層: '', 第二層: '', 第三層: '單位聯絡資訊', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R13_15', 備註: '', 檢視網址: '' },
-      { 編號: '2.5.2', 第一層: '', 第二層: '', 第三層: '業務聯絡資訊', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R13_15', 備註: '', 檢視網址: '' },
-      { 編號: '2.9', 第一層: '', 第二層: '勞工服務中心', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '2.9.1', 第一層: '', 第二層: '', 第三層: '介紹說明', 權責單位: '福利科', 代碼: '楷齊、怡文、威辰', 核章群組ID: 'GRP_R17', 備註: '', 檢視網址: '' },
-      { 編號: '2.9.2', 第一層: '', 第二層: '', 第三層: '東區勞工服務中心', 權責單位: '福利科', 代碼: '楷齊', 核章群組ID: 'GRP_R18', 備註: '', 檢視網址: '' },
-      { 編號: '2.9.3', 第一層: '', 第二層: '', 第三層: '沙鹿勞工服務中心', 權責單位: '福利科', 代碼: '怡文', 核章群組ID: 'GRP_R19', 備註: '', 檢視網址: '' },
-      { 編號: '2.9.4', 第一層: '', 第二層: '', 第三層: '精密園區勞工聯合服務中心', 權責單位: '福利科', 代碼: '威辰', 核章群組ID: 'GRP_R20', 備註: '', 檢視網址: '' },
-      { 編號: '3', 第一層: '勞工服務', 第二層: '', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '3.5', 第一層: '', 第二層: '勞資關係', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '3.5.3', 第一層: '', 第二層: '', 第三層: '勞工權益基金訴訟補助 無本科', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R23', 備註: '', 檢視網址: '' },
-      { 編號: '3.6', 第一層: '', 第二層: '特殊身分勞工', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '3.6.3', 第一層: '', 第二層: '', 第三層: '身障勞工', 權責單位: '福利科', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.1', 第三層: '公職人員利益衝突迴避', 權責單位: '福利科', 代碼: '峻偉', 核章群組ID: 'GRP_R26', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.2', 第三層: '身心障礙職業重建服務', 權責單位: '福利科', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.2.1', 第三層: '支持性就業服務', 權責單位: '福利科', 代碼: '怡伶、瑩珊', 核章群組ID: 'GRP_R28', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.2.2', 第三層: '就業前準備及就業後適應', 權責單位: '福利科', 代碼: '智宇、怡伶', 核章群組ID: 'GRP_R29', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.2.3', 第三層: '庇護性就業服務', 權責單位: '福利科', 代碼: '雁婷', 核章群組ID: 'GRP_R30', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.2.4', 第三層: '職涯探索', 權責單位: '福利科', 代碼: '瑩珊', 核章群組ID: 'GRP_R31', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.2.5', 第三層: '身心障礙者營隊職場體驗', 權責單位: '福利科', 代碼: '惠怡', 核章群組ID: 'GRP_R32', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.2.6', 第三層: '職業輔導評量', 權責單位: '福利科', 代碼: '宇禎', 核章群組ID: 'GRP_R33', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.2.7', 第三層: '個案管理服務計畫', 權責單位: '福利科', 代碼: '智宇', 核章群組ID: 'GRP_R34_35', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.3', 第三層: '求職專區', 權責單位: '福利科', 代碼: '智宇', 核章群組ID: 'GRP_R34_35', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.4', 第三層: '職業訓練', 權責單位: '福利科', 代碼: '樂均', 核章群組ID: 'GRP_R36', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.5', 第三層: '創業輔導', 權責單位: '福利科', 代碼: '峻偉、瑩穎', 核章群組ID: 'GRP_R37', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.6', 第三層: '雇主專區', 權責單位: '福利科', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.6.1', 第三層: '未足額進用身心障礙員工機關(構)名單', 權責單位: '福利科', 代碼: '季靜', 核章群組ID: 'GRP_R39_40', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.6.2', 第三層: '定額雇用相關法規介紹', 權責單位: '福利科', 代碼: '季靜', 核章群組ID: 'GRP_R39_40', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.6.3', 第三層: '身障表演者邀請資訊', 權責單位: '福利科', 代碼: '峻偉', 核章群組ID: 'GRP_R41', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.6.4', 第三層: '身障績優機關(構)暨模範身障勞工選拔及表揚', 權責單位: '福利科', 代碼: '怡文', 核章群組ID: 'GRP_R42', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.6.5', 第三層: '定額進用法令宣導會專區', 權責單位: '福利科', 代碼: '芓妤', 核章群組ID: 'GRP_R43', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.6.6', 第三層: '懂您 懂我 雇用密碼一本通', 權責單位: '福利科', 代碼: '智宇', 核章群組ID: 'GRP_R44', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.6.7', 第三層: '核發獎勵金簡介', 權責單位: '福利科', 代碼: '怡文', 核章群組ID: 'GRP_R45', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.6.8', 第三層: '企業徵才(身障員工)', 權責單位: '福利科', 代碼: '芓妤', 核章群組ID: 'GRP_R46', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.7', 第三層: '成功就業案例分享 無更新無超連結', 權責單位: '福利科', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.8', 第三層: '職場深耕', 權責單位: '福利科', 代碼: '芓妤', 核章群組ID: 'GRP_R48', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.9', 第三層: '身心障礙學生就業轉銜協助', 權責單位: '福利科', 代碼: '智宇', 核章群組ID: 'GRP_R49', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.10', 第三層: '身障者汽機車考照補助', 權責單位: '福利科', 代碼: '瑩穎', 核章群組ID: 'GRP_R50', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.11', 第三層: '視障專區', 權責單位: '福利科', 代碼: '峻偉', 核章群組ID: 'GRP_R51_52', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.12', 第三層: '視障按摩地圖', 權責單位: '福利科', 代碼: '峻偉', 核章群組ID: 'GRP_R51_52', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.13', 第三層: '失智症防治及照護專區', 權責單位: '福利科', 代碼: '瑩穎', 核章群組ID: 'GRP_R53', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.14', 第三層: '身障者參加公職考試補習學費補助', 權責單位: '福利科', 代碼: '淑花', 核章群組ID: 'GRP_R54', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.15', 第三層: '職務再設計', 權責單位: '福利科', 代碼: '建廷', 核章群組ID: 'GRP_R55_56', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.3.16', 第三層: '合理調整專區', 權責單位: '福利科', 代碼: '建廷', 核章群組ID: 'GRP_R55_56', 備註: '', 檢視網址: '' },
-      { 編號: '3.6.4', 第一層: '', 第二層: '', 第三層: '失業勞工-失業勞工子女就學補助', 權責單位: '福利科', 代碼: '威辰', 核章群組ID: 'GRP_R57', 備註: '', 檢視網址: '' },
-      { 編號: '3.6.5', 第一層: '', 第二層: '', 第三層: '職災勞工', 權責單位: '福利科', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.5.2', 第三層: '臺中市勞工職業災害死亡家屬慰問金發放計畫', 權責單位: '福利科', 代碼: '名媛', 核章群組ID: 'GRP_R59', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.5.3', 第三層: '直轄市及縣市政府辦理協助職業災害勞工重返…', 權責單位: '福利科', 代碼: '姍叡', 核章群組ID: 'GRP_R60', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.5.4', 第三層: '職災保護', 權責單位: '福利科', 代碼: '名媛', 核章群組ID: 'GRP_R61_62', 備註: '', 檢視網址: '' },
-      { 編號: '', 第一層: '', 第二層: '3.6.5.5', 第三層: '職災勞工個案主動服務流程', 權責單位: '福利科', 代碼: '名媛', 核章群組ID: 'GRP_R61_62', 備註: '', 檢視網址: '' },
-      { 編號: '3.8', 第一層: '', 第二層: '勞工協助資源', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '3.8.1', 第一層: '', 第二層: '', 第三層: '員工協助方案(EAP)', 權責單位: '福利科', 代碼: '楷齊', 核章群組ID: 'GRP_R64', 備註: '', 檢視網址: '' },
-      { 編號: '3.8.3', 第一層: '', 第二層: '', 第三層: '勞工權益基金獎補助 無本科', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R65_66', 備註: '', 檢視網址: '' },
-      { 編號: '3.9', 第一層: '', 第二層: '勞工常見問答', 第三層: '', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R65_66', 備註: '', 檢視網址: '' },
-      { 編號: '4', 第一層: '企業服務', 第二層: '', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '4.1', 第一層: '', 第二層: '聘僱員工', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '4.1.4', 第一層: '', 第二層: '', 第三層: '定額進用身心障礙者', 權責單位: '福利科', 代碼: '季靜', 核章群組ID: 'GRP_R69', 備註: '同雇主專區，需確認連結正常', 檢視網址: '' },
-      { 編號: '4.3', 第一層: '', 第二層: '友善職場環境', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '4.3.3', 第一層: '', 第二層: '', 第三層: '職工福利', 權責單位: '福利科', 代碼: '幸瑩、珊妤、威辰', 核章群組ID: 'GRP_R71', 備註: '', 檢視網址: '' },
-      { 編號: '4.3.4', 第一層: '', 第二層: '', 第三層: '員工協助方案', 權責單位: '福利科', 代碼: '楷齊', 核章群組ID: 'GRP_R72', 備註: '', 檢視網址: '' },
-      { 編號: '4.3.5', 第一層: '', 第二層: '', 第三層: '托兒服務專區', 權責單位: '福利科', 代碼: '懿君', 核章群組ID: 'GRP_R73', 備註: '', 檢視網址: '' },
-      { 編號: '4.3.7', 第一層: '', 第二層: '', 第三層: '培訓身心障礙人力', 權責單位: '福利科', 代碼: '樂均', 核章群組ID: 'GRP_R74', 備註: '同職業訓練，需確認連結正常', 檢視網址: '' },
-      { 編號: '4.3.8', 第一層: '', 第二層: '', 第三層: '身心障礙者職務再設計', 權責單位: '福利科', 代碼: '建廷', 核章群組ID: 'GRP_R75', 備註: '同職務再設計，需確認連結正常', 檢視網址: '' },
-      { 編號: '4.3.9', 第一層: '', 第二層: '', 第三層: '合理調整專區', 權責單位: '福利科', 代碼: '建廷', 核章群組ID: 'GRP_R76', 備註: '同合理調整，需確認連結正常', 檢視網址: '' },
-      { 編號: '4.11', 第一層: '', 第二層: '企業常見問答', 第三層: '無本科', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R77_79', 備註: '', 檢視網址: '' },
-      { 編號: '4.12', 第一層: '', 第二層: '因應景氣影響勞雇雙方協商減少工時', 第三層: '無本科', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R77_79', 備註: '', 檢視網址: '' },
-      { 編號: '4.13', 第一層: '', 第二層: '新設立事業單位勞動法令提醒', 第三層: '無本科', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R77_79', 備註: '', 檢視網址: '' },
-      { 編號: '5', 第一層: '工會服務', 第二層: '', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '5.10', 第一層: '', 第二層: '辦理休閒活動補助', 第三層: '', 權責單位: '福利科', 代碼: '楷齊', 核章群組ID: 'GRP_R81', 備註: '', 檢視網址: '' },
-      { 編號: '7', 第一層: '互動交流', 第二層: '', 第三層: '', 權責單位: '', 代碼: '', 核章群組ID: '', 備註: '', 檢視網址: '' },
-      { 編號: '7.2', 第一層: '', 第二層: '活動相簿', 第三層: '', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R83_88', 備註: '', 檢視網址: '' },
-      { 編號: '7.4', 第一層: '', 第二層: '本局youtube影片', 第三層: '', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R83_88', 備註: '', 檢視網址: '' },
-      { 編號: '7.5', 第一層: '', 第二層: '本局臉書粉絲專頁', 第三層: '', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R83_88', 備註: '', 檢視網址: '' },
-      { 編號: '7.7', 第一層: '', 第二層: '線上申辦', 第三層: '', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R83_88', 備註: '', 檢視網址: '' },
-      { 編號: '7.8', 第一層: '', 第二層: '線上活動報名', 第三層: '', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R83_88', 備註: '', 檢視網址: '' },
-      { 編號: '7.10', 第一層: '', 第二層: '相關連結', 第三層: '', 權責單位: '各單位', 代碼: '峻偉', 核章群組ID: 'GRP_R83_88', 備註: '', 檢視網址: '' }
-    ];
+  <script>
+    const _ENDPOINT = "https://script.google.com/macros/s/AKfycbzNrgaPvm4ipyUd73Qn5lUMZbfV43NY8octPfHEoAS4bv4mc0N9oLPkPaYBDUey246V/exec";
 
     let state = {
       users: [],
@@ -393,57 +199,97 @@ window.onload = function () {
       activeStampGroup: null
     };
 
-    function parseCodes(raw) {
-      return String(raw || '').split(/[、,]/).map(s => s.trim()).filter(Boolean);
-    }
+    const parseCodes = raw => String(raw || '').split(/[、,]/).map(s => s.trim()).filter(Boolean);
 
-    window.onload = () => {
-      updateTimestamp();
-      const modeBadge = document.getElementById('modeBadge');
-      if (GAS_API_URL) {
-        modeBadge.innerHTML = '🟢 正式連線模式（已連接 Google 試算表）';
-        modeBadge.classList.add('text-emerald-400');
-      } else {
-        modeBadge.innerHTML = '🟡 本機展示模式（全案 87 列資料，預設驗證碼皆為 1234）';
-        modeBadge.classList.add('text-amber-300');
-      }
-      loadSystemData();
-    };
-
-    function updateTimestamp() {
+    function setCurrentRocMonth() {
+      const input = document.getElementById('monthSelect');
+      if (!input) return;
       const now = new Date();
-      document.getElementById('printTimestamp').textContent = now.toLocaleString('zh-TW', { hour12: false });
+      const rocYear = now.getFullYear() - 1911;
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      input.value = `${rocYear}年${month}月`;
+      updateMonthTitle(input.value);
     }
 
-    async function loadSystemData() {
-      const month = document.getElementById('monthSelect').value;
-      document.getElementById('printTitle').textContent = `網站架構每月定期檢核表（${month}）`;
+    function updateMonthTitle(monthText) {
+      const el = document.getElementById('printTitle');
+      if (el && monthText) el.textContent = `網站架構每月定期檢核表（${monthText}）`;
+    }
 
-      if (!GAS_API_URL) {
-        state.users = DEMO_USERS;
-        state.items = DEMO_ITEMS;
-        const saved = JSON.parse(localStorage.getItem('DEMO_LOGS_' + month) || '[]');
-        state.logs = saved;
-        populateUserDropdown();
-        renderTable();
+    async function toggleMonthLock() {
+      const input = document.getElementById('monthSelect');
+      const btn = document.getElementById('monthLockBtn');
+      if (!input || !btn) return;
+
+      if (!input.hasAttribute('readonly')) {
+        input.setAttribute('readonly', true);
+        input.classList.remove('cursor-text', 'text-white');
+        input.classList.add('cursor-default', 'text-amber-300');
+        btn.textContent = '🔒';
+        handleMonthChange();
         return;
       }
 
+      const entered = prompt('請輸入管理密碼以解鎖修改檢核月份：');
+      if (entered === null || !entered.trim()) return;
+
       try {
-        document.getElementById('checkTableBody').innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-500">🔄 正在從 Google 試算表同步 ${month} 資料...</td></tr>`;
-        const res = await fetch(`${GAS_API_URL}?action=getData&month=${encodeURIComponent(month)}`);
+        const res = await fetch(_ENDPOINT, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'verifyMonthPasscode', passcode: entered.trim() })
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          input.removeAttribute('readonly');
+          input.classList.remove('cursor-default', 'text-amber-300');
+          input.classList.add('cursor-text', 'text-white');
+          btn.textContent = '🔓';
+          input.focus();
+          input.select();
+        } else {
+          alert(result.message || '密碼驗證失敗，無法修改檢核月份。');
+        }
+      } catch {
+        alert('無法驗證管理密碼，請稍後再試。');
+      }
+    }
+
+    function handleMonthChange() {
+      const input = document.getElementById('monthSelect');
+      if (!input) return;
+      updateMonthTitle(input.value.trim());
+      loadSystemData();
+    }
+
+    function updateTimestamp() {
+      document.getElementById('printTimestamp').textContent = new Date().toLocaleString('zh-TW', { hour12: false });
+    }
+
+    window.onload = function () {
+      setCurrentRocMonth();
+      updateTimestamp();
+      loadSystemData();
+    };
+
+    async function loadSystemData() {
+      const month = document.getElementById('monthSelect').value.trim();
+      updateMonthTitle(month);
+
+      try {
+        document.getElementById('checkTableBody').innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-500">🔄 正在同步 ${month} 檢核資料...</td></tr>`;
+        const res = await fetch(`${_ENDPOINT}?action=getData&month=${encodeURIComponent(month)}`);
         const data = await res.json();
         if (data.status === 'success') {
-          state.users = data.users;
-          state.items = data.items;
-          state.logs = data.logs;
+          state.users = data.users || [];
+          state.items = data.items || [];
+          state.logs = data.logs || [];
           populateUserDropdown();
           renderTable();
         } else {
-          alert('讀取資料失敗：' + data.message);
+          alert('讀取資料失敗：' + (data.message || '請確認後端設定'));
         }
-      } catch (err) {
-        alert('無法連線至 Google Apps Script，請檢查網址與部署權限。\n錯誤訊息：' + err);
+      } catch {
+        document.getElementById('checkTableBody').innerHTML = `<tr><td colspan="9" class="text-center py-8 text-red-500">無法同步雲端資料，請稍後再試或檢查網路與部署權限。</td></tr>`;
       }
     }
 
@@ -455,7 +301,7 @@ window.onload = function () {
         const opt = document.createElement('option');
         opt.value = u.代碼;
         opt.className = 'text-slate-900';
-        opt.textContent = `${u.代碼}（${u.單位名稱}）`;
+        opt.textContent = `${u.代碼}（${u.單位名稱 || ''}）`;
         select.appendChild(opt);
       });
       if (currentVal) select.value = currentVal;
@@ -465,37 +311,29 @@ window.onload = function () {
       const tbody = document.getElementById('checkTableBody');
       const currentUserCode = document.getElementById('currentUserSelect').value;
       const filterMode = document.getElementById('filterMode').value;
-
-      tbody.innerHTML = '';
       const items = state.items;
+      tbody.innerHTML = '';
 
       const groupRequiredMap = {};
-      items.forEach(i => {
-        if (i.核章群組ID && !groupRequiredMap[i.核章群組ID]) {
-          groupRequiredMap[i.核章群組ID] = parseCodes(i.代碼);
-        }
-      });
-
-      let totalRequiredStamps = 0;
-      let totalDoneStamps = 0;
-      Object.entries(groupRequiredMap).forEach(([gid, codes]) => {
-        totalRequiredStamps += codes.length;
-        const groupLogs = state.logs.filter(l => l.核章群組ID === gid);
-        const stampedCodes = new Set(groupLogs.map(l => String(l.負責代碼)));
-        codes.forEach(c => {
-          if (stampedCodes.has(c)) totalDoneStamps++;
-        });
-      });
-
-      document.getElementById('progressText').textContent = `${totalDoneStamps} / ${totalRequiredStamps}`;
-      document.getElementById('progressBar').style.width = totalRequiredStamps > 0 ? `${Math.round((totalDoneStamps / totalRequiredStamps) * 100)}%` : '0%';
-
       const groupRowCounts = {};
-      items.forEach(item => {
-        if (item.核章群組ID) {
-          groupRowCounts[item.核章群組ID] = (groupRowCounts[item.核章群組ID] || 0) + 1;
+      items.forEach(i => {
+        if (i.核章群組ID) {
+          if (!groupRequiredMap[i.核章群組ID]) groupRequiredMap[i.核章群組ID] = parseCodes(i.代碼);
+          groupRowCounts[i.核章群組ID] = (groupRowCounts[i.核章群組ID] || 0) + 1;
         }
       });
+
+      let totalRequired = 0;
+      let totalDone = 0;
+      Object.entries(groupRequiredMap).forEach(([gid, codes]) => {
+        totalRequired += codes.length;
+        const stamped = new Set(state.logs.filter(l => l.核章群組ID === gid).map(l => String(l.負責代碼)));
+        codes.forEach(c => { if (stamped.has(c)) totalDone++; });
+      });
+
+      document.getElementById('progressText').textContent = `${totalDone} / ${totalRequired}`;
+      document.getElementById('progressBar').style.width = totalRequired > 0 ? `${Math.round((totalDone / totalRequired) * 100)}%` : '0%';
+      document.getElementById('footerSummary').textContent = `已完成 ${totalDone} / ${totalRequired} 人次電子核章`;
 
       const renderedGroups = new Set();
       let visibleRows = 0;
@@ -508,14 +346,10 @@ window.onload = function () {
         const isFullyStamped = groupId ? requiredCodes.every(c => stampedCodes.has(c)) : false;
         const hasIssue = groupLogs.some(l => l.檢核狀態 === '有異常待修');
 
-        let shouldShow = true;
-        if (filterMode === 'MINE') {
-          shouldShow = Boolean(currentUserCode && requiredCodes.includes(String(currentUserCode)));
-        } else if (filterMode === 'UNSTAMPED') {
-          shouldShow = Boolean(groupId && !isFullyStamped);
-        } else if (filterMode === 'ISSUE') {
-          shouldShow = Boolean(groupId && hasIssue);
-        }
+        const shouldShow =
+          filterMode === 'MINE' ? Boolean(currentUserCode && requiredCodes.includes(String(currentUserCode))) :
+          filterMode === 'UNSTAMPED' ? Boolean(groupId && !isFullyStamped) :
+          filterMode === 'ISSUE' ? Boolean(groupId && hasIssue) : true;
 
         if (!shouldShow) return;
         visibleRows++;
@@ -544,27 +378,23 @@ window.onload = function () {
           renderedGroups.add(groupId);
           const span = filterMode === 'ALL' ? groupRowCounts[groupId] : 1;
 
-          let stampCellParts = [];
-          groupLogs.forEach(log => {
-            stampCellParts.push(`
-              <div class="official-stamp text-center m-0.5">
-                <div class="text-[11px] font-bold leading-tight">${log.核章人姓名}</div>
-                <div class="text-[9px] tracking-tighter">${log.核章時間.split(' ')[0]}</div>
-              </div>
-            `);
-          });
+          const stampParts = groupLogs.map(log => `
+            <div class="official-stamp text-center m-0.5">
+              <div class="text-[11px] font-bold leading-tight">${log.核章人姓名}</div>
+              <div class="text-[9px] tracking-tighter">${String(log.核章時間 || '').split(' ')[0]}</div>
+            </div>
+          `);
 
-          const unstampedCodes = requiredCodes.filter(c => !stampedCodes.has(c));
-          unstampedCodes.forEach(code => {
+          requiredCodes.filter(c => !stampedCodes.has(c)).forEach(code => {
             if (currentUserCode && String(currentUserCode) === code) {
-              stampCellParts.push(`
+              stampParts.push(`
                 <button onclick="openStampModal('${groupId}', '${code}', '${item.代碼}')" class="no-print m-0.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg shadow-sm transition cursor-pointer">
                   ✍️ [${code}] 核章
                 </button>
                 <span class="hidden print-only text-slate-400 text-xs">[${code}] 未核章</span>
               `);
             } else {
-              stampCellParts.push(`
+              stampParts.push(`
                 <span class="inline-block m-0.5 text-[11px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 no-print">
                   🔒 待 ${code} 核章
                 </span>
@@ -572,30 +402,21 @@ window.onload = function () {
             }
           });
 
-          let remarkCellParts = [];
-          if (item.備註) {
-            remarkCellParts.push(`<div class="text-xs text-slate-700 font-medium mb-1">📌 ${item.備註}</div>`);
-          }
+          const remarkParts = [];
+          if (item.備註) remarkParts.push(`<div class="text-xs text-slate-700 font-medium mb-1">📌 ${item.備註}</div>`);
           groupLogs.forEach(log => {
-            if (log.檢核狀態 === '有異常待修') {
-              remarkCellParts.push(`
-                <div class="text-[11px] text-amber-800 mt-1 bg-amber-50 p-1 rounded border border-amber-200">
-                  <strong>[${log.負責代碼}] ⚠️ 異常：</strong>${log.異常備註說明 || '無說明'}
-                </div>
-              `);
-            } else {
-              remarkCellParts.push(`
-                <div class="text-[11px] text-emerald-700 mt-0.5">[${log.負責代碼}] ✅ 正常無誤 (${log.核章時間.split(' ')[0]})</div>
-              `);
-            }
+            const datePart = String(log.核章時間 || '').split(' ')[0];
+            remarkParts.push(
+              log.檢核狀態 === '有異常待修'
+                ? `<div class="text-[11px] text-amber-800 mt-1 bg-amber-50 p-1 rounded border border-amber-200"><strong>[${log.負責代碼}] ⚠️ 異常：</strong>${log.異常備註說明 || '無說明'}</div>`
+                : `<div class="text-[11px] text-emerald-700 mt-0.5">[${log.負責代碼}] ✅ 正常無誤 (${datePart})</div>`
+            );
           });
 
           rowHtml += `
-            <td rowspan="${span}" class="border border-slate-400 px-2 py-1.5 text-center align-middle bg-white">
-              <div class="flex flex-wrap items-center justify-center gap-1">${stampCellParts.join('')}</div>
-            </td>
-            <td rowspan="${span}" class="border border-slate-400 px-2 py-1.5 text-center align-middle font-bold text-xs bg-white">${item.代碼}</td>
-            <td rowspan="${span}" class="border border-slate-400 px-2 py-1.5 align-middle bg-white">${remarkCellParts.join('') || '<span class="text-xs text-slate-300">-</span>'}</td>
+            <td rowspan="${span}" class="border border-slate-400 px-2 py-1.5 text-center align-middle bg-white">${stampParts.join('')}</td>
+            <td rowspan="${span}" class="border border-slate-400 px-2 py-1.5 text-center align-middle text-xs font-medium">${item.代碼 || ''}</td>
+            <td rowspan="${span}" class="border border-slate-400 px-2 py-1.5 align-middle">${remarkParts.join('')}</td>
           `;
         }
 
@@ -604,116 +425,62 @@ window.onload = function () {
       });
 
       if (visibleRows === 0) {
-        const msg = (filterMode === 'MINE' && !currentUserCode)
-          ? '請先在右上角選擇您的承辦人身分，即可篩選出您負責的檢核項目。'
-          : '目前篩選條件下沒有符合的檢核項目。';
-        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-400">${msg}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-400">目前篩選條件下無符合項目。</td></tr>`;
       }
     }
 
-    function openStampModal(groupId, targetCode, allCodesRaw) {
-      const month = document.getElementById('monthSelect').value;
-      const groupItems = state.items.filter(i => i.核章群組ID === groupId);
-      const desc = groupItems.map(i => `${i.編號 || i.第二層} ${i.第三層 || i.第二層 || i.第一層}`).join('、');
-
-      state.activeStampGroup = { groupId, targetCode, allCodesRaw, month };
+    function openStampModal(groupId, targetCode, itemsDesc) {
+      const month = document.getElementById('monthSelect').value.trim();
+      state.activeStampGroup = { groupId, targetCode, month };
       document.getElementById('modalMonth').textContent = month;
       document.getElementById('modalTargetCode').textContent = targetCode;
-      document.getElementById('modalItemsDesc').textContent = `${desc}（負責代碼：${allCodesRaw}）`;
+      document.getElementById('modalItemsDesc').textContent = itemsDesc || groupId;
       document.getElementById('modalCheckStatus').value = '正常無誤';
       document.getElementById('modalRemark').value = '';
       document.getElementById('modalPinInput').value = '';
-      toggleRemarkInput();
-
-      const modal = document.getElementById('stampModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      document.getElementById('remarkBox').classList.add('hidden');
+      document.getElementById('stampModal').classList.remove('hidden');
+      document.getElementById('stampModal').classList.add('flex');
     }
 
     function closeStampModal() {
-      const modal = document.getElementById('stampModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      document.getElementById('stampModal').classList.add('hidden');
+      document.getElementById('stampModal').classList.remove('flex');
+      state.activeStampGroup = null;
     }
 
     function toggleRemarkInput() {
-      const val = document.getElementById('modalCheckStatus').value;
-      const box = document.getElementById('remarkBox');
-      if (val === '有異常待修') {
-        box.classList.remove('hidden');
-      } else {
-        box.classList.add('hidden');
-      }
+      document.getElementById('remarkBox').classList.toggle('hidden', document.getElementById('modalCheckStatus').value !== '有異常待修');
     }
 
     async function submitStamp() {
-      const pin = document.getElementById('modalPinInput').value.trim();
+      if (!state.activeStampGroup) return;
+      const { groupId, targetCode, month } = state.activeStampGroup;
       const checkStatus = document.getElementById('modalCheckStatus').value;
       const remark = document.getElementById('modalRemark').value.trim();
-      const { groupId, targetCode, allCodesRaw, month } = state.activeStampGroup;
+      const pin = document.getElementById('modalPinInput').value.trim();
 
-      if (!pin) {
-        alert('請輸入您的個人驗證碼！');
-        return;
-      }
-      if (checkStatus === '有異常待修' && !remark) {
-        alert('選擇「有異常待修」時，請務必填寫異常說明！');
-        return;
-      }
-
-      if (!GAS_API_URL) {
-        const user = state.users.find(u => String(u.代碼) === String(targetCode));
-        if (!user || String(user.驗證碼) !== pin) {
-          alert('❌ 驗證碼錯誤！（展示模式預設驗證碼為 1234）');
-          return;
-        }
-        const nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
-        const key = 'DEMO_LOGS_' + month;
-        const currentLogs = JSON.parse(localStorage.getItem(key) || '[]');
-        currentLogs.push({
-          紀錄ID: `${month}_${groupId}_${targetCode}`,
-          檢核月份: month,
-          核章群組ID: groupId,
-          負責代碼: targetCode,
-          核章人姓名: user.姓名,
-          核章時間: nowStr,
-          檢核狀態: checkStatus,
-          異常備註說明: remark
-        });
-        localStorage.setItem(key, JSON.stringify(currentLogs));
-        closeStampModal();
-        loadSystemData();
-        return;
-      }
+      if (!pin) return alert('請輸入您的個人驗證碼。');
+      if (checkStatus === '有異常待修' && !remark) return alert('勾選「有異常待修」時，請填寫異常說明。');
 
       const btn = document.getElementById('confirmStampBtn');
       btn.disabled = true;
-      btn.textContent = '驗證寫入中...';
+      btn.textContent = '處理中...';
 
       try {
-        const res = await fetch(GAS_API_URL, {
+        const res = await fetch(_ENDPOINT, {
           method: 'POST',
-          body: JSON.stringify({
-            action: 'stamp',
-            month: month,
-            groupId: groupId,
-            targetCode: allCodesRaw,
-            userCode: targetCode,
-            pin: pin,
-            checkStatus: checkStatus,
-            remark: remark
-          })
+          body: JSON.stringify({ action: 'stamp', month, groupId, targetCode, pin, checkStatus, remark })
         });
         const result = await res.json();
         if (result.status === 'success') {
-          alert('✅ ' + result.message);
           closeStampModal();
-          loadSystemData();
+          await loadSystemData();
         } else {
-          alert('❌ ' + result.message);
+          alert('核章失敗：' + (result.message || '驗證碼或資料有誤'));
         }
-      } catch (err) {
-        alert('連線發生錯誤：' + err);
+      } catch {
+        alert('送出核章時發生錯誤，請稍後再試。');
       } finally {
         btn.disabled = false;
         btn.textContent = '確認蓋章';
