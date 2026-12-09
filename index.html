@@ -208,36 +208,31 @@
       document.getElementById('printTimestamp').textContent = new Date().toLocaleString('zh-TW', { hour12: false });
     }
 
-    function updateTimestamp() {
-      document.getElementById('printTimestamp').textContent = new Date().toLocaleString('zh-TW', { hour12: false });
-    }
-
     function formatTaipeiTime(rawTime, withTime = true) {
       if (!rawTime) return '';
-      const d = new Date(rawTime);
-      if (isNaN(d.getTime())) return String(rawTime);
+      const str = String(rawTime).trim();
+      const d = new Date(str);
 
-      const parts = new Intl.DateTimeFormat('sv-SE', {
-        timeZone: 'Asia/Taipei',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-      }).formatToParts(d);
+      if (!isNaN(d.getTime())) {
+        const parts = new Intl.DateTimeFormat('sv-SE', {
+          timeZone: 'Asia/Taipei',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).formatToParts(d);
 
-      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
-      return withTime
-        ? `${map.year}-${map.month}-${map.day} ${map.hour}:${map.minute}`
-        : `${map.year}-${map.month}-${map.day}`;
+        const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+        return withTime
+          ? `${map.year}-${map.month}-${map.day} ${map.hour}:${map.minute}`
+          : `${map.year}-${map.month}-${map.day}`;
+      }
+
+      return withTime ? str : str.split(/[T\s]/)[0];
     }
-
-    window.onload = function () {
-      updateTimestamp();
-      loadSystemData();
-    };
 
     window.onload = function () {
       updateTimestamp();
