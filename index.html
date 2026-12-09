@@ -208,6 +208,37 @@
       document.getElementById('printTimestamp').textContent = new Date().toLocaleString('zh-TW', { hour12: false });
     }
 
+    function updateTimestamp() {
+      document.getElementById('printTimestamp').textContent = new Date().toLocaleString('zh-TW', { hour12: false });
+    }
+
+    function formatTaipeiTime(rawTime, withTime = true) {
+      if (!rawTime) return '';
+      const d = new Date(rawTime);
+      if (isNaN(d.getTime())) return String(rawTime);
+
+      const parts = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Asia/Taipei',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).formatToParts(d);
+
+      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      return withTime
+        ? `${map.year}-${map.month}-${map.day} ${map.hour}:${map.minute}`
+        : `${map.year}-${map.month}-${map.day}`;
+    }
+
+    window.onload = function () {
+      updateTimestamp();
+      loadSystemData();
+    };
+
     window.onload = function () {
       updateTimestamp();
       loadSystemData();
@@ -332,7 +363,7 @@
           const stampParts = groupLogs.map(log => `
             <div class="official-stamp text-center m-0.5">
               <div class="text-[11px] font-bold leading-tight">${log.核章人姓名}</div>
-              <div class="text-[9px] tracking-tighter">${String(log.核章時間 || '').split(' ')[0]}</div>
+              <div class="text-[9px] tracking-tighter">${formatTaipeiTime(log.核章時間, false)}</div>
             </div>
           `);
 
@@ -356,7 +387,7 @@
           const remarkParts = [];
           if (item.備註) remarkParts.push(`<div class="text-xs text-slate-700 font-medium mb-1">📌 ${item.備註}</div>`);
           groupLogs.forEach(log => {
-            const datePart = String(log.核章時間 || '').split(' ')[0];
+            const datePart = formatTaipeiTime(log.核章時間, true);
             remarkParts.push(
               log.檢核狀態 === '有異常待修'
                 ? `<div class="text-[11px] text-amber-800 mt-1 bg-amber-50 p-1 rounded border border-amber-200"><strong>[${log.負責代碼}] ⚠️ 異常：</strong>${log.異常備註說明 || '無說明'}</div>`
